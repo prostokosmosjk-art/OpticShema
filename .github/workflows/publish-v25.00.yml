@@ -21,9 +21,12 @@ jobs:
             echo "Release already exists; no changes made."
             exit 0
           fi
+          git init -q source
+          git -C source remote add origin "https://github.com/$GH_REPO.git"
+          git -C source fetch --quiet --depth=1 origin "$GITHUB_SHA"
           mkdir -p assets
-          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/OpticShema_v25.00.apk?ref=$GITHUB_SHA" > assets/OpticShema_v25.00.apk
-          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/OpticShema_v25.00_Portable.html?ref=$GITHUB_SHA" > assets/OpticShema_v25.00_Portable.html
+          git -C source show "FETCH_HEAD:OpticShema_v25.00.apk" > assets/OpticShema_v25.00.apk
+          git -C source show "FETCH_HEAD:OpticShema_v25.00_Portable.html" > assets/OpticShema_v25.00_Portable.html
           test "$(git hash-object assets/OpticShema_v25.00.apk)" = de205276f2e633ef23c51e29bdc16bddc70187f2
           test "$(git hash-object assets/OpticShema_v25.00_Portable.html)" = d5c3d9ceda3140d31e2885ac7ff9275327df751e
           gh release create v25.00 assets/OpticShema_v25.00.apk assets/OpticShema_v25.00_Portable.html --target "$GITHUB_SHA" --title "ОптикСхема 25.00" --notes "Стабильная версия редактора схем ВОЛС, PON, GPON, X-PON и CATV. APK для Android и переносная HTML-версия для браузера. Автопланирование GPON, расчёт оптических потерь, карты, KML и DXF. Разработчик: JKOnly." --latest

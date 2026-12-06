@@ -8,9 +8,9 @@
 
 [![Скачивания релизов](https://img.shields.io/github/downloads/prostokosmosjk-art/OpticShema/total?label=Downloads&color=2563eb)](https://github.com/prostokosmosjk-art/OpticShema/releases)
 
-**Актуальная версия в репозитории: 25.00**
+**Актуальная версия Android: 25.02 · HTML: 25.00**
 
-- **[Скачать Android APK — OpticShema v25.00](https://github.com/prostokosmosjk-art/OpticShema/releases/download/v25.00/OpticShema_v25.00.apk)**
+- **[Скачать Android APK — OpticShema v25.02](https://github.com/prostokosmosjk-art/OpticShema/releases/download/v25.02/OpticShema_v25.02.apk)**
 - **[Скачать HTML для браузера — OpticShema v25.00](https://github.com/prostokosmosjk-art/OpticShema/releases/download/v25.00/OpticShema_v25.00_Portable.html)**
 - [Страница HTML-файла на GitHub](https://github.com/prostokosmosjk-art/OpticShema/blob/main/OpticShema_v25.00_Portable.html)
 - [Все файлы и предыдущие версии](https://github.com/prostokosmosjk-art/OpticShema/tree/main)

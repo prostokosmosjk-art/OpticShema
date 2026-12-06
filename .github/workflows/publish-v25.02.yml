@@ -1,0 +1,55 @@
+name: Publish OpticShema v25.02
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'OpticShema_v25.02.apk'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: opticshema-publish-25-02
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify and publish signed APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          file=OpticShema_v25.02.apk
+          test -s "$file"
+          echo "4597682e8bdf5a212b994849aa85f42e452c49a378e71645c25f018d08377525  $file" | sha256sum -c -
+          if gh release view v25.02 >/dev/null 2>&1; then
+            gh release download v25.02 --pattern "$file" --dir "${RUNNER_TEMP}/verify-25.02"
+            cmp "$file" "${RUNNER_TEMP}/verify-25.02/$file"
+          else
+            gh release create v25.02 "$file" --target "$(git rev-parse HEAD)" --title "ОптикСхема 25.02" --notes "Новая версия редактора схем ВОЛС, PON, GPON, X-PON и CATV. Подписанный APK для Android. Разработчик: JKOnly." --latest
+          fi
+      - name: Update download links after successful publication
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("README.md")
+          s=p.read_text(encoding="utf-8")
+          s=s.replace("**Актуальная версия в репозитории: 25.00**","**Актуальная версия Android: 25.02 · HTML: 25.00**")
+          s=s.replace("Скачать Android APK — OpticShema v25.00","Скачать Android APK — OpticShema v25.02")
+          s=s.replace("/releases/download/v25.00/OpticShema_v25.00.apk","/releases/download/v25.02/OpticShema_v25.02.apk")
+          p.write_text(s,encoding="utf-8")
+          PY
+          if ! git diff --quiet -- README.md; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add README.md
+            git commit -m "Update OpticShema Android download to v25.02"
+            git push origin HEAD:main
+          fi

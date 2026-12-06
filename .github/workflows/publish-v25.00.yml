@@ -1,4 +1,4 @@
-name: Publish OpticShema v25.00
+name: Maintain OpticShema v25.00 APK release
 on:
   push:
     branches: [main]
@@ -13,20 +13,21 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
-      - name: Verify and publish release assets
+      - uses: actions/checkout@v4
+      - name: Keep only APK in v25.00 release
         shell: bash
         run: |
           set -euo pipefail
+          file=OpticShema_v25.00.apk
+          echo "afdfed1520d93ea455d0d1589c950ffe7bc40ce0d92497af6d318f5aa05cd15f  $file" | sha256sum -c -
+          notes="Стабильная версия редактора схем ВОЛС, PON, GPON, X-PON и CATV. APK для Android. Автопланирование GPON, расчёт оптических потерь, карты, KML и DXF. Разработчик: JKOnly."
           if gh release view v25.00 >/dev/null 2>&1; then
-            echo "Release already exists; no changes made."
-            exit 0
+            gh release download v25.00 --pattern "$file" --dir "$RUNNER_TEMP/verify-old-apk"
+            cmp "$file" "$RUNNER_TEMP/verify-old-apk/$file"
+            if gh release view v25.00 --json assets --jq '.assets[].name' | grep -Fxq 'OpticShema_v25.00_Portable.html'; then
+              gh release delete-asset v25.00 OpticShema_v25.00_Portable.html --yes
+            fi
+            gh release edit v25.00 --notes "$notes" --latest=false
+          else
+            gh release create v25.00 "$file" --title "ОптикСхема 25.00" --notes "$notes" --latest=false
           fi
-          git init -q source
-          git -C source remote add origin "https://github.com/$GH_REPO.git"
-          git -C source fetch --quiet --depth=1 origin "$GITHUB_SHA"
-          mkdir -p assets
-          git -C source show "FETCH_HEAD:OpticShema_v25.00.apk" > assets/OpticShema_v25.00.apk
-          git -C source show "FETCH_HEAD:OpticShema_v25.00_Portable.html" > assets/OpticShema_v25.00_Portable.html
-          test "$(git hash-object assets/OpticShema_v25.00.apk)" = de205276f2e633ef23c51e29bdc16bddc70187f2
-          test "$(git hash-object assets/OpticShema_v25.00_Portable.html)" = d5c3d9ceda3140d31e2885ac7ff9275327df751e
-          gh release create v25.00 assets/OpticShema_v25.00.apk assets/OpticShema_v25.00_Portable.html --target "$GITHUB_SHA" --title "ОптикСхема 25.00" --notes "Стабильная версия редактора схем ВОЛС, PON, GPON, X-PON и CATV. APK для Android и переносная HTML-версия для браузера. Автопланирование GPON, расчёт оптических потерь, карты, KML и DXF. Разработчик: JKOnly." --latest

@@ -10,7 +10,7 @@
 
 **Актуальная версия Android: 25.03 (08.12.2026)**
 
-- **[Скачать Android APK — OpticShema v25.03](https://github.com/prostokosmosjk-art/OpticShema/raw/refs/heads/main/OpticShema_v25.03.apk)**
+- **[Скачать Android APK — OpticShema v25.03](https://github.com/prostokosmosjk-art/OpticShema/releases/download/v25.03/OpticShema_v25.03.apk)**
 - [Обсуждение на 4PDA](https://4pda.to/forum/index.php?showtopic=1128478) · [Релиз 25.03](https://4pda.to/forum/index.php?showtopic=1128478&view=findpost&p=146404146)
 - [Скачать в RuStore](https://www.rustore.ru/catalog/app/ru.opticshema.app)
 - [Все файлы и предыдущие версии](https://github.com/prostokosmosjk-art/OpticShema/tree/main)

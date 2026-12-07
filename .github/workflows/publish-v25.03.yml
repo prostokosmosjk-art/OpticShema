@@ -1,0 +1,55 @@
+name: Publish ОптикСхема 25.03
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-v25.03.yml'
+      - 'OpticShema_v25.03.apk'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-opticshema-v25-03
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify and publish current APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          file='OpticShema_v25.03.apk'
+          tag='v25.03'
+          test -s "$file"
+          test "$(git hash-object "$file")" = 'fbb71bcfc895ca96fffa536897d3dd293bbda1d2'
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release download "$tag" --pattern "$file" --dir "$RUNNER_TEMP/verify"
+            cmp "$file" "$RUNNER_TEMP/verify/$file"
+          else
+            gh release create "$tag" "$file" --target "$(git rev-parse HEAD)" --title 'ОптикСхема 25.03' --notes 'Спутниковая и гибридная подложки Яндекс.Карт, миниатюры фотографий объектов с подписями поверх изображений, редактирование цветовой маркировки волокон существующих кабелей без изменения соединений. Android 6.0+. Разработчик: JKOnly. Подробнее: https://4pda.to/forum/index.php?showtopic=1128478&view=findpost&p=146404146' --latest
+          fi
+      - name: Update README download link after publication
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("README.md")
+          s = p.read_text(encoding="utf-8")
+          s = s.replace("https://github.com/prostokosmosjk-art/OpticShema/raw/refs/heads/main/OpticShema_v25.03.apk", "https://github.com/prostokosmosjk-art/OpticShema/releases/download/v25.03/OpticShema_v25.03.apk")
+          p.write_text(s, encoding="utf-8")
+          PY
+          if ! git diff --quiet -- README.md; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add README.md
+            git commit -m "Link v25.03 release APK"
+            git push origin HEAD:main
+          fi
